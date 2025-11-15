@@ -1,5 +1,8 @@
 # Freeland
 
+![npm](https://img.shields.io/badge/npm-unpublished-lightgrey)
+![license](https://img.shields.io/badge/license-MIT-blue)
+
 Freeland — Universal System Decoder
 
 Freeland is a lightweight universal decoder that normalizes environment values across platforms (Windows, Linux, macOS, Docker) and formats (json:, b64:, file:, nez:, id:, ...).
@@ -34,6 +37,10 @@ const value = await decodeSystemValue('json:{"a":1}');
 ## Integration with envapt
 
 Freeland can be used as the neutral decoder for envapt plugins and resolvers — register a `nez:` decoder that forwards to your Nezlephant resolver or a custom `id:` decoder that resolves secrets from a vault.
+
+## Release notes
+
+See the release draft `RELEASE_DRAFT.md` for v0.1.0 notes.
 
 ## Contributing
 
