@@ -1,22 +1,50 @@
 {
   "name": "freeland",
-  "version": "0.1.0",
-  "description": "Universal system decoder for normalizing environment values across OS platforms and encoded formats (json:, b64:, file:, nez:, ...). Cross-platform, extensible and plug-and-play.",
+  "version": "0.2.0",
+  "description": "Typed normalization hub for heterogeneous values across prefixes, files, runtimes and platforms (json:, b64:, file:, exe:, zip:, nez:, ...).",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "files": ["dist","src","README.md","LICENSE"],
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "build": "tsc -p .",
+    "test": "node test/smoke.mjs",
     "prepare": "npm run build"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/jEFFLEZ/freeland"
   },
-  "keywords": ["freeland","decoder","envapt","normalize","environment","cross-platform","secrets","b64","json","file","nez"],
+  "keywords": [
+    "freeland",
+    "decoder",
+    "envapt",
+    "normalize",
+    "environment",
+    "cross-platform",
+    "secrets",
+    "registry",
+    "runtime",
+    "archive",
+    "executable",
+    "rgba",
+    "morphing",
+    "b64",
+    "json",
+    "file",
+    "nez"
+  ],
   "author": "jEFFLEZ",
   "license": "MIT",
   "devDependencies": {
+    "@types/node": "^24.10.1",
     "typescript": "^5.0.0"
+  },
+  "bin": {
+    "freeland": "dist/cli.js"
   }
 }
