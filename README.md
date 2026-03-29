@@ -1,40 +1,61 @@
-# Freeland
+# freeland
 
-Freeland — Universal System Decoder
+Freeland is the neutral decoding layer of the Funesterie ecosystem.
 
-Freeland is a lightweight universal decoder that normalizes environment values across platforms (Windows, Linux, macOS, Docker) and formats (json:, b64:, file:, nez:, id:, ...).
+It normalizes values that come from different operating systems and different transport formats so the rest of your stack can consume one clean API instead of re-implementing ad-hoc parsing everywhere.
 
-"Freeland est le territoire neutre où tous les systèmes se réunissent: Windows, Linux, secrets, fichiers, images, base64… Tout est normalisé ici."
+## Why Freeland exists
 
-## Features
+- one place to decode prefixes like `json:`, `b64:`, `file:` or `nez:`
+- one place to normalize Windows, Linux, Docker and CI paths
+- one place to register project-specific secret or vault resolvers
 
-- Plug-and-play registry for system prefixes (json:, b64:, file:, nez:, id:, ...)
-- Cross-platform path normalization and file reading
-- Extensible: register custom decoders for any prefix
-- Small, dependency-free core
+In short: Freeland is the safe neutral zone where every encoded value becomes a normal runtime value again.
 
 ## Install
 
-This repo is prepared for npm publishing. Example:
-
-```
+```bash
 npm install freeland
 ```
 
-## Quick usage
+`qflush` also consumes it under the alias `@funeste38/freeland`.
+
+## Built-in concept
+
+Freeland works around a registry of decoders keyed by prefix:
+
+- `json:` for inline JSON payloads
+- `b64:` for base64 encoded content
+- `file:` for filesystem-backed values
+- `nez:` for values that delegate to Nezlephant-style decoders
+- any custom prefix you register yourself
+
+## Quick example
 
 ```ts
-import { registerSystem, decodeSystemValue } from 'freeland';
+import { registerSystem, decodeSystemValue } from "freeland";
 
-registerSystem('json:', (s) => JSON.parse(s));
+registerSystem("json:", (raw) => JSON.parse(raw));
+registerSystem("upper:", (raw) => raw.toUpperCase());
 
-const value = await decodeSystemValue('json:{"a":1}');
+const profile = await decodeSystemValue('json:{"name":"A11"}');
+const shout = await decodeSystemValue("upper:funesterie");
 ```
 
-## Integration with envapt
+## Good fits
 
-Freeland can be used as the neutral decoder for envapt plugins and resolvers — register a `nez:` decoder that forwards to your Nezlephant resolver or a custom `id:` decoder that resolves secrets from a vault.
+- env profile resolution
+- secret expansion
+- portable config files
+- decoding values stored in files, blobs or encoded payloads
+
+## Good next improvements
+
+- ship a documented default decoder bundle
+- expose better tracing when nested decoders fail
+- add typed helpers for common env patterns
+- add fixture coverage for Windows path edge cases
 
 ## Contributing
 
-PRs welcome. License: MIT.
+Pull requests welcome. License: MIT.
