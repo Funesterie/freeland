@@ -1,6 +1,6 @@
 {
   "name": "freeland",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Typed normalization hub for heterogeneous values across prefixes, files, runtimes and platforms (json:, b64:, file:, exe:, zip:, nez:, ...).",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

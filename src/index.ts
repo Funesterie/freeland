@@ -68,6 +68,20 @@ export interface FreelandResolveOptions {
   maxDepth?: number;
 }
 
+export interface FreelandManifest {
+  kind?: FreelandKind;
+  format?: string;
+  platform?: FreelandPlatform;
+  runtime?: FreelandRuntime;
+  mime?: string;
+  encoding?: string;
+  source?: unknown;
+  value?: unknown;
+  variants?: Record<string, unknown>;
+  state?: FreelandState;
+  meta?: Record<string, unknown>;
+}
+
 interface InternalResolveOptions {
   cwd: string;
   runtime: FreelandRuntime;
@@ -396,6 +410,16 @@ function parseVariantCandidate(manifest: Record<string, unknown>, ctx: FreelandR
   throw new Error(`No executable variant matches runtime=${ctx.options.runtime} platform=${ctx.options.platform}`);
 }
 
+function isFreelandManifest(value: unknown): value is FreelandManifest {
+  return isPlainObject(value) && (
+    "source" in value ||
+    "value" in value ||
+    "variants" in value ||
+    "kind" in value ||
+    "runtime" in value
+  );
+}
+
 function ensureCompatible(value: FreelandValue, runtime: FreelandRuntime, platform: FreelandPlatform): FreelandValue {
   if (value.kind !== "executable") {
     return {
@@ -633,6 +657,50 @@ export async function decodeSystemValue(
   return resolved.value;
 }
 
+export async function resolveFreelandManifest(
+  manifest: FreelandManifest,
+  options?: FreelandResolveOptions
+): Promise<FreelandValue> {
+  const internal = makeInternalOptions(options, 0);
+  let candidate: unknown = manifest.value;
+
+  if (manifest.variants && isPlainObject(manifest.variants)) {
+    candidate = parseVariantCandidate(manifest.variants, {
+      rawInput: JSON.stringify(manifest),
+      token: "manifest",
+      chain: ["manifest"],
+      options: internal,
+      resolve: (nestedInput, overrides) =>
+        resolveFreelandValue(nestedInput, { ...options, ...overrides })
+    });
+  } else if (manifest.source !== undefined) {
+    candidate = manifest.source;
+  }
+
+  const resolved = await resolveFreelandValue(candidate, {
+    cwd: options?.cwd,
+    runtime: manifest.runtime || options?.runtime,
+    platform: manifest.platform || options?.platform,
+    readFiles: options?.readFiles,
+    maxDepth: options?.maxDepth
+  });
+
+  return {
+    ...resolved,
+    kind: manifest.kind || resolved.kind,
+    format: manifest.format || resolved.format,
+    mime: manifest.mime || resolved.mime,
+    encoding: manifest.encoding || resolved.encoding,
+    runtime: manifest.runtime || resolved.runtime,
+    platform: manifest.platform || resolved.platform,
+    state: manifest.state || resolved.state,
+    meta: {
+      ...(resolved.meta || {}),
+      ...(manifest.meta || {})
+    }
+  };
+}
+
 function registerBuiltin(prefix: string, handler: FreelandFormatHandler, legacy?: Decoder): void {
   registerFormat(prefix, handler);
   if (legacy) {
@@ -856,6 +924,30 @@ registerBuiltin("archive", (current) => ({
   format: current.format || "archive",
   state: "normalized"
 }));
+
+registerBuiltin("manifest", async (current, ctx) => {
+  const manifest = typeof current.value === "string"
+    ? JSON.parse(current.value)
+    : current.value;
+
+  if (!isFreelandManifest(manifest)) {
+    throw new Error("Freeland manifest handler expects an object-like manifest payload");
+  }
+
+  const resolved = await resolveFreelandManifest(manifest, {
+    cwd: ctx.options.cwd,
+    runtime: ctx.options.runtime,
+    platform: ctx.options.platform,
+    readFiles: ctx.options.readFiles,
+    maxDepth: ctx.options.maxDepth
+  });
+
+  return {
+    ...resolved,
+    raw: ctx.rawInput,
+    chain: current.chain
+  };
+});
 
 registerBuiltin(
   "exe",

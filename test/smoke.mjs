@@ -24,6 +24,14 @@ const profile = await freeland.resolveFreelandValue(`file:${jsonFile}`);
 assert.equal(profile.kind, "json");
 assert.equal(profile.value.name, "A11");
 
+const manifest = await freeland.resolveFreelandValue(
+  'manifest:json:{"kind":"executable","variants":{"windows":"path:./bin/tool.exe","linux":"path:./bin/tool","default":"path:./bin/tool"},"meta":{"family":"tooling"}}',
+  { cwd: tempRoot, runtime: "railway", readFiles: false }
+);
+assert.equal(manifest.kind, "executable");
+assert.equal(manifest.meta.family, "tooling");
+assert.equal(manifest.runtime, "railway");
+
 const executable = await freeland.resolveFreelandValue(
   'exe:json:{"windows":"path:./bin/piper.exe","linux":"path:./bin/piper","default":"path:./bin/piper"}',
   { cwd: tempRoot, runtime: "railway", readFiles: false }

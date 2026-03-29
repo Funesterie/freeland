@@ -107,6 +107,7 @@ Freeland supports nested prefixes:
 b64:file:./hello.b64.txt
 exe:json:{"windows":"path:./bin/piper.exe","linux":"path:./bin/piper"}
 zip:file:./artifacts/release.zip
+manifest:json:{"kind":"executable","variants":{"windows":"path:./bin/piper.exe","linux":"path:./bin/piper"}}
 ```
 
 Resolution happens from inside to outside:
@@ -142,6 +143,24 @@ Freeland will:
 - pick the best variant for the runtime/platform
 - mark the result `compatible` or `incompatible`
 - refuse browser execution targets for native executables
+
+## Manifests
+
+Freeland now supports lightweight manifests for runtime-aware resources:
+
+```ts
+const runtimeTool = await resolveFreelandValue(
+  'manifest:json:{"kind":"executable","variants":{"windows":"path:./bin/piper.exe","linux":"path:./bin/piper"},"meta":{"name":"piper"}}',
+  { runtime: "railway" }
+);
+```
+
+This is the cleanest way to describe:
+
+- runtime-specific executables
+- portable bundles
+- future image/audio/archive variants
+- metadata-rich resources without inventing more one-off prefixes
 
 ## Zip and archive support
 
