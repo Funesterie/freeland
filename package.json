@@ -1,6 +1,6 @@
 {
-  "name": "freeland",
-  "version": "0.2.1",
+  "name": "@funeste38/freeland",
+  "version": "0.2.2",
   "description": "Typed normalization hub for heterogeneous values across prefixes, files, runtimes and platforms (json:, b64:, file:, exe:, zip:, nez:, ...).",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -40,6 +40,9 @@
   ],
   "author": "jEFFLEZ",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "devDependencies": {
     "@types/node": "^24.10.1",
     "typescript": "^5.0.0"

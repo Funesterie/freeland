@@ -14,17 +14,17 @@ That means Freeland can now be the place where text, JSON, files, images, execut
 ## Install
 
 ```bash
-npm install freeland
+npm install @funeste38/freeland
 ```
 
-`qflush` can also consume it under the alias `@funeste38/freeland`.
+The unscoped `freeland` package is deprecated. Use the scoped package directly.
 
 ## Legacy v1 API
 
 The original API still works:
 
 ```ts
-import { registerSystem, decodeSystemValue } from "freeland";
+import { registerSystem, decodeSystemValue } from "@funeste38/freeland";
 
 registerSystem("upper:", (raw) => raw.toUpperCase());
 
@@ -43,7 +43,7 @@ Built-in legacy prefixes:
 The new API resolves an input into a canonical object:
 
 ```ts
-import { resolveFreelandValue } from "freeland";
+import { resolveFreelandValue } from "@funeste38/freeland";
 
 const value = await resolveFreelandValue("b64:SGVsbG8=");
 ```
