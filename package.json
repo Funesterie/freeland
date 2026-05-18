@@ -40,6 +40,10 @@
   ],
   "author": "jEFFLEZ",
   "license": "MIT",
+  "funding": {
+    "type": "custom",
+    "url": "https://paypal.me/funeste38"
+  },
   "publishConfig": {
     "access": "public"
   },
